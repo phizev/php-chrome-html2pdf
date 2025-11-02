@@ -59,6 +59,13 @@ class Converter
     private $launchOptions = [];
 
     /**
+     * The currently page options.
+     *
+     * @var array
+     */
+    private $pageOptions = [];
+
+    /**
      * The path to the Node.js executable
      *
      * @var string
@@ -68,12 +75,13 @@ class Converter
     /**
      * Initialize converter.
      *
-     * @param InputInterface  $input
+     * @param InputInterface $input
      * @param OutputInterface $output
-     * @param array           $options Shortcut for setting multiple options
-     * @param array           $launchOptions Shortcut for setting puppeeter launch arguments
+     * @param array $options Shortcut for setting multiple options
+     * @param array $launchOptions Shortcut for setting puppeeter launch arguments
+     * @param array $pageOptions Shortcut for setting page options.
      */
-    public function __construct(InputInterface $input, OutputInterface $output, array $options = [], array $launchOptions = [])
+    public function __construct(InputInterface $input, OutputInterface $output, array $options = [], array $launchOptions = [], array $pageOptions = [])
     {
         $this->input = $input;
         $this->output = $output;
@@ -83,6 +91,9 @@ class Converter
         }
         if (!empty($launchOptions)) {
             $this->setLaunchOptions($launchOptions);
+        }
+        if (!empty($pageOptions)) {
+            $this->setPageOptions($pageOptions);
         }
     }
 
@@ -229,6 +240,77 @@ class Converter
     }
 
     /**
+     * Returns all pageOptions.
+     *
+     * @return array
+     */
+    public function getPageOptions(): array
+    {
+        return $this->pageOptions;
+    }
+
+    /**
+     * Returns a single pageOption.
+     *
+     * @param string $key PageOption key
+     *
+     * @throws ConverterException If pageOption has not yet been set
+     *
+     * @return mixed PageOption value
+     */
+    public function getPageOption(string $key)
+    {
+        if (isset($this->pageOptions[$key])) {
+            return $this->pageOptions[$key];
+        }
+
+        throw new ConverterException('PageOption "' . $key . '" has not been set');
+    }
+
+    /**
+     * Sets a single pageOption.
+     *
+     * @param string $key   PageOption key
+     * @param mixed  $value PageOption value
+     *
+     * @throws ConverterException If pageOption key is empty
+     *
+     * @return Converter
+     */
+    public function setPageOption(string $key, $value): Converter
+    {
+        if (empty($key)) {
+            throw new ConverterException('PageOption key must not be empty');
+        }
+
+        $this->pageOptions[$key] = $value;
+
+        return $this;
+    }
+
+    /**
+     * Set multiple pageOptions at once.
+     *
+     * @param array $pageOptions Multiple pageOptions
+     *
+     * @throws ConverterException If pageOptions are empty
+     *
+     * @return Converter
+     */
+    public function setPageOptions(array $pageOptions): Converter
+    {
+        if (empty($pageOptions)) {
+            throw new ConverterException('Provided pageOptions must not be empty');
+        }
+
+        foreach ($pageOptions as $key => $value) {
+            $this->setPageOption($key, $value);
+        }
+
+        return $this;
+    }
+    
+    /**
      * Returns the path to the Node.js executable.
      *
      * @return string
@@ -293,7 +375,8 @@ class Converter
     {
         $options = ProcessUtil::escapeShellArgument(json_encode($this->getOptions(), JSON_UNESCAPED_SLASHES));
         $launchOptions = ProcessUtil::escapeShellArgument(json_encode($this->getLaunchOptions(), JSON_UNESCAPED_SLASHES));
-        $command = $this->getBinaryPath() . ' -o ' . $options. ' -l ' . $launchOptions;
+        $pageOptions = ProcessUtil::escapeShellArgument(json_encode($this->getPageOptions(), JSON_UNESCAPED_SLASHES));
+        $command = $this->getBinaryPath() . ' -o ' . $options. ' -l ' . $launchOptions . ' -p ' . $pageOptions;
 
         return $command;
     }

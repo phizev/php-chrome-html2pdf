@@ -85,6 +85,13 @@ $converter->setLaunchOptions([
    ]
 );
 
+$converter->setPageOptions([
+    'waitUntil' => [
+      'load',
+      'networkidle0'
+    ]
+  ]
+);
 
 $output = $converter->convert();
 $output->download('google.pdf');

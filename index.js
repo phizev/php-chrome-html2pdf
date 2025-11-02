@@ -16,12 +16,14 @@ import Converter from './lib/Converter.js';
     program
         .option('-o, --options [options]', 'PDF options for puppeteer')
         .option('-l, --launchOptions [launchOptions]', 'Launch Options for puppeteer')
+        .option('p, --pageOptions [pageOptions]', 'Page options for puppeteer')
         .parse()
 
     const options = JSON.parse(program.opts().options);
     const launchOptions = JSON.parse(program.opts().launchOptions);
+    const pageOptions = JSON.parse(program.opts().pageOptions);
 
-    const converter = new Converter(await getStdin(), options, launchOptions);
+    const converter = new Converter(await getStdin(), options, launchOptions, pageOptions);
     const buffer = await converter.run();
 
     process.stdout.write(buffer.toString('binary'), 'binary');
